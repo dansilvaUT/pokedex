@@ -28,7 +28,7 @@
 
 			if (response?.status === 200) {
 				setUser(response.data);
-				await goto(resolve('/landing'));
+				await goto(resolve('/'));
 			} else {
 				errorMessage = 'Unable to log in. Please try again.';
 			}
