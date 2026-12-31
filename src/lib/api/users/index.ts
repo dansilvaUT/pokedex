@@ -1,4 +1,13 @@
 import axios from 'axios';
+
+interface LoginData {
+	username: string;
+	password: string;
+}
+
+interface RegisterData extends LoginData {
+	email: string;
+}
 interface CustomError {
 	response?: {
 		data?: {
@@ -9,7 +18,7 @@ interface CustomError {
 
 const apiUrl = '/api/auth/';
 
-const registerUser = async (data: any) => {
+const registerUser = async (data: RegisterData) => {
 	try {
 		const response = await axios.post(`${apiUrl}register`, data);
 		if (response.status === 201 && response.data) {
@@ -20,7 +29,7 @@ const registerUser = async (data: any) => {
 	}
 };
 
-const loginUser = async (data: any) => {
+const loginUser = async (data: LoginData) => {
 	try {
 		const response = await axios.post(`${apiUrl}login`, data);
 		if (response.status === 200 && response.data) {
@@ -43,4 +52,4 @@ const checkUser = async () => {
 	}
 };
 
-export { registerUser, loginUser, checkUser };
+export { registerUser, loginUser, checkUser , };
