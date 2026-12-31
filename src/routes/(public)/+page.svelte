@@ -1,99 +1,37 @@
 <script lang="ts">
-	import { Input, Label, Button } from 'flowbite-svelte';
-	import { loginUser } from '$lib/api/users';
-	import { goto } from '$app/navigation';
+	import { Button } from 'flowbite-svelte';
 	import { resolve } from '$app/paths';
-	import { setUser } from '$lib/stores/user';
-	import AuthCard from '$lib/components/shared/authCard/AuthCard.svelte';
 	import PokedexLogo from '$lib/components/shared/pokedexLogo/PokedexLogo.svelte';
-
-	let user = $state({
-		username: '',
-		password: ''
-	});
-
-	let isSubmitting = $state(false);
-	let errorMessage = $state('');
-
-	const submitData = async (e: SubmitEvent) => {
-		e.preventDefault();
-		isSubmitting = true;
-		errorMessage = '';
-
-		try {
-			const response = await loginUser(user);
-
-			if (response?.status === 200) {
-				setUser(response.data);
-				await goto(resolve('/landing'));
-			} else {
-				errorMessage = 'Unable to log in. Please try again.';
-			}
-		} catch {
-			errorMessage = 'Something went wrong. Please try again.';
-		} finally {
-			isSubmitting = false;
-		}
-	};
+	import AnimatedPokemon from '$lib/components/landing/animatedPokemon/AnimatedPokemon.svelte';
+	import AuthCard from '$lib/components/shared/authCard/AuthCard.svelte';
 </script>
+
 <div class="flex flex-col items-center gap-8">
 	<PokedexLogo class="w-full max-w-sm drop-shadow-lg" />
 
+	<p class="text-xs font-semibold uppercase tracking-widest text-red-100">Your Pokémon companion</p>
+
 	<AuthCard>
-		<h1 class="text-center text-3xl font-bold text-gray-900">
-			Welcome back!
+		<h1 class="text-center text-2xl font-bold text-gray-900 sm:text-3xl">
+			Catch. Collect. Explore.
 		</h1>
 
-		<p class="text-center text-gray-600">
-			Log in to continue your Pokémon adventure.
+		<p class="text-center leading-relaxed text-gray-600">
+			Discover Pokémon and build your very own collection. Your next adventure starts here.
 		</p>
 
-		<form onsubmit={submitData} class="space-y-5">
-			<div>
-				<Label for="username" class="mb-2">Username</Label>
-				<Input
-					id="username"
-					type="text"
-					bind:value={user.username}
-					autocomplete="username"
-					placeholder="Username"
-					required
-				/>
-			</div>
-
-			<div>
-				<Label for="password" class="mb-2">Password</Label>
-				<Input
-					id="password"
-					type="password"
-					bind:value={user.password}
-					autocomplete="current-password"
-					placeholder="••••••••"
-					required
-				/>
-			</div>
-
-			{#if errorMessage}
-				<p role="alert" class="text-sm text-red-600">
-					{errorMessage}
-				</p>
-			{/if}
-
-			<Button
-				type="submit"
-				color="red"
-				class="w-full rounded-xl"
-				disabled={isSubmitting}
-			>
-				{isSubmitting ? 'Logging in...' : 'Log in'}
+		<div class="flex flex-col gap-3">
+			<Button href={resolve('/create')} color="red" size="lg" class="w-full rounded-xl">
+				Create an account
 			</Button>
-		</form>
 
-		<p class="text-center text-sm text-gray-600">
-			Don't have an account?
-			<a href="/create" class="font-semibold text-red-600">
-				Create one
-			</a>
-		</p>
+			<Button href={resolve('/login')} color="alternative" size="lg" class="w-full rounded-xl">
+				Log in
+			</Button>
+		</div>
 	</AuthCard>
+
+	<AnimatedPokemon />
+
+	<footer class="text-xs text-red-100">Made for Pokémon fans</footer>
 </div>

@@ -1,85 +1,133 @@
 <script lang="ts">
-	import { Input, Label, GradientButton, Heading } from 'flowbite-svelte';
+	import { Input, Label, Button } from 'flowbite-svelte';
 	import { registerUser } from '$lib/api/users';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import AuthCard from '$lib/components/shared/authCard/AuthCard.svelte';
+	import PokedexLogo from '$lib/components/shared/pokedexLogo/PokedexLogo.svelte';
 
-	$: user = {
+	let user = $state({
 		username: '',
 		email: '',
 		password: '',
 		confirm_password: ''
-	};
+	});
 
-	let userCreated = false;
+	let isSubmitting = $state(false);
+	let errorMessage = $state('');
 
-	const onChange = (e: Event) => {
-		const { id, value } = e.target as HTMLInputElement;
-		user = { ...user, [id]: value.trim() };
-	};
-
-	const submitData = async (e: Event) => {
+	const submitData = async (e: SubmitEvent) => {
 		e.preventDefault();
-		const cleanedUser = {
-			username: user.username,
-			email: user.email,
-			password: user.password
-		};
+		errorMessage = '';
+
+		if (user.password !== user.confirm_password) {
+			errorMessage = 'Passwords do not match.';
+			return;
+		}
+
+		isSubmitting = true;
+
 		try {
-			const response = await registerUser(cleanedUser);
+			const response = await registerUser({
+				username: user.username.trim(),
+				email: user.email.trim(),
+				password: user.password
+			});
+
 			if (response?.status === 201) {
-				userCreated = true;
+				await goto(resolve('/login'));
+			} else {
+				errorMessage = 'Unable to create account. Please try again.';
 			}
-		} catch (error) {
-			console.error(error);
+		} catch {
+			errorMessage = 'Something went wrong. Please try again.';
+		} finally {
+			isSubmitting = false;
 		}
 	};
-
-	$: if (userCreated) {
-		setTimeout(() => {
-			goto('/landing');
-		}, 3000);
-	}
 </script>
 
-{#if userCreated}
-	<Heading tag="h2" class="text-whitetext-center text-7xl mobile-only:text-5xl"
-		>Account Created!</Heading
-	>
-	<Heading tag="h4" class="text-whitemy-2 text-center">Redirecting to landing page...</Heading>
-{:else}
-	<Heading tag="h2" class="text-center text-7xl mobile-only:text-5xl">Sign Up</Heading>
-	<Heading tag="h4" class="my-2 text-center"
-		>Fill out the form below to begin searching for Pokemon</Heading
-	>
-	<form method="POST" class="mx-auto p-4 mobile-only:w-10/12 md:w-4/12" on:submit={submitData}>
-		<div class="mb-6">
-			<Label class="text-base text-white" for="username">Username</Label>
-			<Input type="text" id="username" placeholder="John" required on:change={onChange} />
-		</div>
-		<div class="mb-6">
-			<Label for="email" class="mb-2 text-base text-white">Email address</Label>
-			<Input
-				type="email"
-				id="email"
-				placeholder="john.doe@company.com"
-				required
-				on:change={onChange}
-			/>
-		</div>
-		<div class="mb-6">
-			<Label for="password" class="mb-2 text-base text-white">Password</Label>
-			<Input type="password" id="password" placeholder="•••••••••" required on:change={onChange} />
-		</div>
-		<div class="mb-6">
-			<Label for="confirm_password" class="mb-2 text-base text-white">Confirm password</Label>
-			<Input
-				type="password"
-				id="confirm_password"
-				placeholder="•••••••••"
-				required
-				on:change={onChange}
-			/>
-		</div>
-		<GradientButton shadow color="green" type="submit">Create Account</GradientButton>
-	</form>
-{/if}
+<div class="flex flex-col items-center gap-8">
+	<PokedexLogo class="w-full max-w-sm drop-shadow-lg" />
+
+	<AuthCard>
+		<h1 class="text-center text-3xl font-bold text-gray-900">
+			Create your account
+		</h1>
+
+		<p class="text-center text-gray-600">
+			Start your Pokémon adventure today.
+		</p>
+
+		<form onsubmit={submitData} class="space-y-5">
+			<div>
+				<Label for="username" class="mb-2">Username</Label>
+				<Input
+					id="username"
+					bind:value={user.username}
+					autocomplete="username"
+					placeholder="Username"
+					required
+				/>
+			</div>
+
+			<div>
+				<Label for="email" class="mb-2">Email address</Label>
+				<Input
+					id="email"
+					type="email"
+					bind:value={user.email}
+					autocomplete="email"
+					placeholder="you@example.com"
+					required
+				/>
+			</div>
+
+			<div>
+				<Label for="password" class="mb-2">Password</Label>
+				<Input
+					id="password"
+					type="password"
+					bind:value={user.password}
+					autocomplete="new-password"
+					required
+				/>
+			</div>
+
+			<div>
+				<Label for="confirm_password" class="mb-2">
+					Confirm password
+				</Label>
+				<Input
+					id="confirm_password"
+					type="password"
+					bind:value={user.confirm_password}
+					autocomplete="new-password"
+					required
+				/>
+			</div>
+
+			{#if errorMessage}
+				<p role="alert" class="text-sm text-red-600">
+					{errorMessage}
+				</p>
+			{/if}
+
+			<Button
+				type="submit"
+				color="red"
+				class="w-full rounded-xl"
+				disabled={isSubmitting}
+			>
+				{isSubmitting ? 'Creating account...' : 'Create account'}
+			</Button>
+		</form>
+
+		<p class="text-center text-sm text-gray-600">
+			Already have an account?
+			<a href={resolve('/login')} class="font-semibold text-red-600">
+				Log in
+			</a>
+		</p>
+	</AuthCard>
+</div>

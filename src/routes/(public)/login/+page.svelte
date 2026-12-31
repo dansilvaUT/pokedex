@@ -1,58 +1,92 @@
 <script lang="ts">
-	import { Input, Label, GradientButton, Heading } from 'flowbite-svelte';
+	import { Input, Label, Button } from 'flowbite-svelte';
 	import { loginUser } from '$lib/api/users';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { setUser } from '$lib/stores/user';
+	import AuthCard from '$lib/components/shared/authCard/AuthCard.svelte';
+	import PokedexLogo from '$lib/components/shared/pokedexLogo/PokedexLogo.svelte';
 
-	let user = {
+	let user = $state({
 		username: '',
 		password: ''
-	};
+	});
 
-	let loggedIn = false;
+	let isSubmitting = $state(false);
+	let errorMessage = $state('');
 
-	const onChange = (e: Event) => {
-		const { id, value } = e.target as HTMLInputElement;
-		user = { ...user, [id]: value.trim() };
-	};
-
-	const submitData = async (e: Event) => {
+	const submitData = async (e: SubmitEvent) => {
 		e.preventDefault();
+
+		if (isSubmitting) return;
+
+		isSubmitting = true;
+		errorMessage = '';
+
 		try {
 			const response = await loginUser(user);
+
 			if (response?.status === 200) {
 				setUser(response.data);
-				loggedIn = true;
-				console.log('User logged in');
+				await goto(resolve('/landing'));
+			} else {
+				errorMessage = 'Unable to log in. Please try again.';
 			}
-		} catch (error) {
-			console.error(error);
+		} catch {
+			errorMessage = 'Something went wrong. Please try again.';
+		} finally {
+			isSubmitting = false;
 		}
 	};
-
-	$: if (loggedIn) {
-		setTimeout(() => {
-			goto('/landing');
-		}, 3000);
-	}
 </script>
 
-{#if loggedIn}
-	<Heading tag="h2" class="text-center text-7xl text-white mobile-only:text-5xl">Signed In!</Heading
-	>
-	<Heading tag="h4" class="my-2 text-center text-white">Redirecting to landing page...</Heading>
-{:else}
-	<Heading tag="h2" class="text-center text-7xl text-white mobile-only:text-5xl">Login</Heading>
+<div class="flex flex-col items-center gap-8">
+	<PokedexLogo class="w-full max-w-sm drop-shadow-lg" />
 
-	<form method="POST" class="mx-auto p-4 mobile-only:w-10/12 md:w-4/12" on:submit={submitData}>
-		<div class="mb-6">
-			<Label class="text-base text-white" for="username">Username</Label>
-			<Input type="text" id="username" placeholder="Username" on:change={onChange} required />
-		</div>
-		<div class="mb-6">
-			<Label for="password" class="mb-2 text-base text-white">Password</Label>
-			<Input type="password" id="password" on:change={onChange} placeholder="•••••••••" required />
-		</div>
-		<GradientButton shadow color="green" type="submit">Login</GradientButton>
-	</form>
-{/if}
+	<AuthCard>
+		<h1 class="text-center text-3xl font-bold text-gray-900">Welcome back!</h1>
+
+		<p class="text-center text-gray-600">Log in to continue your Pokémon adventure.</p>
+
+		<form onsubmit={submitData} class="space-y-5">
+			<div>
+				<Label for="username" class="mb-2">Username</Label>
+				<Input
+					id="username"
+					type="text"
+					bind:value={user.username}
+					autocomplete="username"
+					placeholder="Username"
+					required
+				/>
+			</div>
+
+			<div>
+				<Label for="password" class="mb-2">Password</Label>
+				<Input
+					id="password"
+					type="password"
+					bind:value={user.password}
+					autocomplete="current-password"
+					placeholder="••••••••"
+					required
+				/>
+			</div>
+
+			{#if errorMessage}
+				<p role="alert" class="text-sm text-red-600">
+					{errorMessage}
+				</p>
+			{/if}
+
+			<Button type="submit" color="red" class="w-full rounded-xl" disabled={isSubmitting}>
+				{isSubmitting ? 'Logging in...' : 'Log in'}
+			</Button>
+		</form>
+
+		<p class="text-center text-sm text-gray-600">
+			Don't have an account?
+			<a href={resolve('/create')} class="font-semibold text-red-600"> Create one </a>
+		</p>
+	</AuthCard>
+</div>

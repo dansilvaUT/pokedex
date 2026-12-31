@@ -26,7 +26,7 @@
 	});
 </script>
 
-	{@render children()}
+{@render children()}
 
 <style>
 	@keyframes fade-in {
