@@ -8,13 +8,6 @@ interface LoginData {
 interface RegisterData extends LoginData {
 	email: string;
 }
-interface CustomError {
-	response?: {
-		data?: {
-			error?: string;
-		};
-	};
-}
 
 const apiUrl = '/api/auth/';
 
@@ -40,16 +33,6 @@ const loginUser = async (data: LoginData) => {
 	}
 };
 
-const checkUser = async () => {
-	try {
-		const response = await axios.get(`${apiUrl}session`);
-		if (response.status === 200 && response.data) {
-			return { status: response.status, data: response.data };
-		}
-	} catch (error) {
-		const typedError = error as CustomError;
-		console.error(`No Session Found ${typedError.response?.data?.error ?? 'Unknown error'}`);
-	}
-};
+const logoutUser = () => axios.post(`${apiUrl}logout`);
 
-export { registerUser, loginUser, checkUser , };
+export { registerUser, loginUser, logoutUser };
