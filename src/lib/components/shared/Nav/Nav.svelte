@@ -2,6 +2,7 @@
 	import { Navbar, NavBrand, NavLi, NavUl, NavHamburger } from 'flowbite-svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import PokedexLogo from '$lib/components/shared/pokedexLogo/PokedexLogo.svelte';
 
 	const links = [
 		{ label: 'Dashboard', href: '/dashboard' },
@@ -12,7 +13,7 @@
 
 <Navbar class="sticky top-0 z-20 w-full bg-red-600 px-4 py-4 shadow-md">
 	<NavBrand href={resolve('/dashboard')}>
-		<span class="text-2xl font-bold text-white">PokéDex</span>
+		<PokedexLogo class="h-12 w-auto" />
 	</NavBrand>
 
 	<NavHamburger class="text-white" />
