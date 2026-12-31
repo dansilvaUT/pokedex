@@ -2,8 +2,8 @@
 	import { Input, Heading, GradientButton } from 'flowbite-svelte';
 	import Nav from '$lib/components/Nav/Nav.svelte';
 	import getPokemon from '$lib/api/pokemon/index';
-	import Pokemon from '$lib/components/Pokemon/Pokemon.svelte';
-	import Alert from '$lib/components/Alert/Alert.svelte';
+	import Pokemon from '$lib/components/pokemon/Pokemon.svelte';
+	import Alert from '$lib/components/shared/Alert/Alert.svelte';
 	import { fade } from 'svelte/transition';
 	import type { PokemonData } from '$lib/types/types';
 
