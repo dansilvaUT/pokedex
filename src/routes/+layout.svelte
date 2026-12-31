@@ -26,9 +26,7 @@
 	});
 </script>
 
-<section class="flex h-screen flex-col items-center justify-center bg-custom-50 p-3 p-4">
 	{@render children()}
-</section>
 
 <style>
 	@keyframes fade-in {
