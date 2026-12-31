@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Input, Heading, GradientButton } from 'flowbite-svelte';
-	import Nav from '$lib/components/Nav/Nav.svelte';
+	import Nav from '$lib/components/shared/Nav/Nav.svelte';
 	import getPokemon from '$lib/api/pokemon/index';
 	import Pokemon from '$lib/components/pokemon/Pokemon.svelte';
 	import Alert from '$lib/components/shared/Alert/Alert.svelte';
