@@ -3,6 +3,28 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import PokedexLogo from '$lib/components/shared/pokedexLogo/PokedexLogo.svelte';
+	import { goto } from '$app/navigation';
+	import { logoutUser } from '$lib/api/users';
+
+	let isLoggingOut = $state(false);
+
+	const handleLogout = async () => {
+		if (isLoggingOut) return;
+
+		isLoggingOut = true;
+
+		try {
+			await logoutUser();
+			await goto(resolve('/'), {
+				invalidateAll: true,
+				replaceState: true
+			});
+		} catch (error) {
+			console.error('Unable to log out:', error);
+		} finally {
+			isLoggingOut = false;
+		}
+	};
 
 	const links = [
 		{ label: 'Dashboard', href: '/dashboard' },
@@ -28,5 +50,15 @@
 				{link.label}
 			</NavLi>
 		{/each}
+		<li>
+			<button
+				type="button"
+				onclick={handleLogout}
+				disabled={isLoggingOut}
+				class="rounded-lg px-4 py-2 text-white hover:bg-red-700"
+			>
+				{isLoggingOut ? 'Logging out...' : 'Logout'}
+			</button>
+		</li>
 	</NavUl>
 </Navbar>

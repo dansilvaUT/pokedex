@@ -33,4 +33,6 @@ const loginUser = async (data: LoginData) => {
 	}
 };
 
-export { registerUser, loginUser };
+const logoutUser = () => axios.post(`${apiUrl}logout`);
+
+export { registerUser, loginUser, logoutUser };
