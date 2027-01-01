@@ -1,7 +1,8 @@
 import type { PageServerLoad } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ fetch, cookies }) => {
+export const load: PageServerLoad = async ({ fetch, cookies, depends }) => {
+	depends('app:collection');
 	const sessionId = cookies.get('connect.sid');
 
 	const response = await fetch('http://localhost:3000/api/pokemon/fetch-user-mons', {

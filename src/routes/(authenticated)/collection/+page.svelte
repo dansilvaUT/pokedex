@@ -3,7 +3,7 @@
 	import Pokemon from '$lib/components/pokemon/Pokemon.svelte';
 	import { resolve } from '$app/paths';
 	import { deletePokemon } from '$lib/api/pokemon';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import { Button } from 'flowbite-svelte';
 
 	let deletingId = $state<number | null>(null);
@@ -17,7 +17,7 @@
 
 		try {
 			await deletePokemon(id);
-			await invalidateAll();
+			await invalidate('app:collection');
 		} catch (error) {
 			console.error(error);
 			errorMessage = 'Unable to remove Pokémon.';
