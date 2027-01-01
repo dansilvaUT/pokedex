@@ -5,7 +5,7 @@ async function insertMon(pokemon) {
         INSERT INTO pokedex.OWNED_MONS
             (pokemon_name, poke_data, owner)
         VALUES
-            (${pokemon.pokemon_name}, ${pokemon.poke_data}, ${pokemon.owner_id})
+            (${pokemon.pokemon_name}, ${sql.json(pokemon.poke_data)}, ${pokemon.owner_id})
         RETURNING *;
     `;
 	return mon;
