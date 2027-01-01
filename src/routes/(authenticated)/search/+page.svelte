@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Input, Button } from 'flowbite-svelte';
-	import getPokemon from '$lib/api/pokemon/index';
+	import getPokemon, { addPokemon } from '$lib/api/pokemon/index';
 	import Pokemon from '$lib/components/pokemon/Pokemon.svelte';
 	import type { PokemonData } from '$lib/types/types';
 
@@ -8,15 +8,18 @@
 	let pokemonData = $state<PokemonData | null>(null);
 	let isSearching = $state(false);
 	let errorMessage = $state('');
+	let isAdding = $state(false);
+	let successMessage = $state('');
 
 	const fetchPokemon = async (event: SubmitEvent) => {
 		event.preventDefault();
 
-		if (isSearching || !pokemon.trim()) return;
+		if (isSearching || isAdding || !pokemon.trim()) return;
 
 		isSearching = true;
 		errorMessage = '';
 		pokemonData = null;
+		successMessage = '';
 
 		try {
 			const data = await getPokemon(pokemon.trim().toLowerCase());
@@ -36,6 +39,24 @@
 			errorMessage = 'Unable to find Pokémon. Please try again.';
 		} finally {
 			isSearching = false;
+		}
+	};
+
+	const handleAddPokemon = async () => {
+		if (!pokemonData || isAdding) return;
+
+		isAdding = true;
+		errorMessage = '';
+		successMessage = '';
+
+		try {
+			await addPokemon(pokemonData);
+			successMessage = 'Pokémon added to your collection!';
+		} catch (error) {
+			console.error(error);
+			errorMessage = 'Unable to add Pokémon to your collection.';
+		} finally {
+			isAdding = false;
 		}
 	};
 </script>
@@ -74,6 +95,23 @@
 	{/if}
 
 	{#if pokemonData}
-		<Pokemon {...pokemonData} />
+		<div class="mx-auto w-full max-w-2xl space-y-4">
+			<Pokemon {...pokemonData} />
+
+			<Button
+				color="red"
+				class="w-full"
+				onclick={handleAddPokemon}
+				disabled={isAdding || isSearching || !!successMessage}
+			>
+				{isAdding ? 'Adding...' : successMessage ? 'Added to My Pokédex!' : 'Add to My Pokédex'}
+			</Button>
+
+			{#if successMessage}
+				<p role="status" class="rounded-lg bg-green-50 p-4 text-green-700">
+					{successMessage}
+				</p>
+			{/if}
+		</div>
 	{/if}
 </section>
