@@ -32,9 +32,9 @@
 			</a>
 		</div>
 	{:else}
-		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+		<div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 			{#each data.collection as mon (mon.id)}
-				<Pokemon {...mon.poke_data} />
+				<Pokemon {...mon.poke_data} variant="compact" />
 			{/each}
 		</div>
 	{/if}

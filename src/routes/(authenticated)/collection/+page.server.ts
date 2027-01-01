@@ -4,7 +4,7 @@ import { error, redirect } from '@sveltejs/kit';
 export const load: PageServerLoad = async ({ fetch, cookies }) => {
 	const sessionId = cookies.get('connect.sid');
 
-	const response = await fetch('http://localhost:3000/api/pokemon', {
+	const response = await fetch('http://localhost:3000/api/pokemon/fetch-user-mons', {
 		headers: {
 			cookie: `connect.sid=${encodeURIComponent(sessionId ?? '')}`
 		}
