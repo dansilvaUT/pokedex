@@ -2,14 +2,21 @@ const { selectUserMons } = require('../../db/pokemon/selectUserMons');
 
 async function fetchUserMonsController(req, res) {
 	try {
-		const mons = await selectUserMons(req.session.user.id);
+		const user = req.session.user;
 
-		if (!mons) {
-			return res.status(400).json({ error: 'No pokemon found!' });
+		if (!user) {
+			return res.status(401).json({ error: 'Unauthorized' });
 		}
-		res.status(200).json(mons);
+
+		const mons = await selectUserMons(user.id);
+
+		return res.status(200).json(mons);
 	} catch (error) {
-		res.status(500).json({ error: error.message });
+		console.error(error);
+
+		return res.status(500).json({
+			error: 'Unable to retrieve Pokémon'
+		});
 	}
 }
 

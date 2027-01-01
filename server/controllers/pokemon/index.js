@@ -1,4 +1,5 @@
 module.exports = {
 	addMon: require('./addMonController'),
-	fetchUserMons: require('./fetchUserMonsController')
+	fetchUserMons: require('./fetchUserMonsController'),
+	deleteMon: require('./deleteMonController')
 };

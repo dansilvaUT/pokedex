@@ -16,5 +16,9 @@ const addPokemon = async (pokemon: PokemonData) => {
 	return response.data;
 };
 
+const deletePokemon = (id: number) => {
+	return axios.delete(`/api/pokemon/delete-mon/${id}`);
+};
+
 export default getPokemon;
-export { addPokemon };
+export { addPokemon, deletePokemon };
