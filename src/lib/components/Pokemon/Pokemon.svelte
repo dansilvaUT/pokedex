@@ -1,23 +1,64 @@
 <script lang="ts">
-	import { Card } from 'flowbite-svelte';
-	import { Heading } from 'flowbite-svelte';
-	import { Listgroup } from 'flowbite-svelte';
 	import type { PokemonData } from '$lib/types/types';
+	import PokemonTypeBadge from './pokemonTypeBadge/PokemonTypeBadge.svelte';
 
-	let { id, name, images, abilities }: PokemonData = $props();
+	let { id, name, images, abilities, types, height, weight }: PokemonData = $props();
+
+	let artwork = $derived(images.other?.['official-artwork']?.front_default ?? images.front_default);
 </script>
 
-<Card class="mobile-only:w-auto">
-	<Heading tag="h3" class="text-center capitalize	">{name}</Heading>
-	<div class="grid grid-cols-2 place-items-center">
-		<img src={images.front_default} alt={`${name} front`} />
-		<img src={images.back_default} alt={`${name} back`} />
+<article
+	class="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
+>
+	<div class="grid gap-6 p-6 sm:grid-cols-2">
+		<div class="flex items-center justify-center rounded-xl bg-gray-100 p-4">
+			{#if artwork}
+				<img src={artwork} alt={name} class="h-56 w-full object-contain" />
+			{:else}
+				<p class="text-gray-500">No image available</p>
+			{/if}
+		</div>
+
+		<div class="space-y-4">
+			<div>
+				<p class="text-sm font-medium text-gray-500">
+					#{String(id).padStart(4, '0')}
+				</p>
+
+				<h2 class="text-3xl font-bold capitalize text-gray-900">
+					{name}
+				</h2>
+			</div>
+
+			<div class="flex flex-wrap gap-2">
+				{#each types as { type } (type.name)}
+					<PokemonTypeBadge type={type.name} />
+				{/each}
+			</div>
+
+			<div class="grid grid-cols-2 gap-4">
+				<div>
+					<p class="text-sm text-gray-500">Height</p>
+					<p class="font-semibold">{height / 10} m</p>
+				</div>
+
+				<div>
+					<p class="text-sm text-gray-500">Weight</p>
+					<p class="font-semibold">{weight / 10} kg</p>
+				</div>
+			</div>
+
+			<div>
+				<h3 class="font-semibold">Abilities</h3>
+
+				<ul class="mt-2 flex flex-wrap gap-2">
+					{#each abilities as { ability } (ability.name)}
+						<li class="rounded-lg bg-gray-100 px-3 py-1 text-sm capitalize">
+							{ability.name.replaceAll('-', ' ')}
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
 	</div>
-	<span class="my-2 text-center">PokeDex #{id}</span>
-	<div class="flex flex-col items-center">
-		<Heading tag="h5" class="mb-2 text-center">Abilities</Heading>
-		<Listgroup items={abilities} let:item class="w-48">
-			{item.ability.name}
-		</Listgroup>
-	</div>
-</Card>
+</article>
