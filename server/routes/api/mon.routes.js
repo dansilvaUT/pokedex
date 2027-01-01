@@ -6,5 +6,6 @@ const monCtrls = require('../../controllers/pokemon');
 
 router.route('/add-mon').post(monCtrls.addMon);
 router.route('/fetch-user-mons').get(monCtrls.fetchUserMons);
+router.route('/delete-mon/:id').delete(monCtrls.deleteMon);
 
 module.exports = router;
