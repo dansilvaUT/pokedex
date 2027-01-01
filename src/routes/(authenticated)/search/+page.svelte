@@ -25,7 +25,11 @@
 				id: data.id,
 				name: data.name,
 				images: data.sprites,
-				abilities: data.abilities
+				abilities: data.abilities,
+				height: data.height,
+				weight: data.weight,
+				moves: data.moves,
+				types: data.types
 			};
 		} catch (error) {
 			console.error(error);
