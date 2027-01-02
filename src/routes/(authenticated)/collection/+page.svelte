@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { deletePokemon } from '$lib/api/pokemon';
 	import { invalidate } from '$app/navigation';
-	import { Button, Input } from 'flowbite-svelte';
+	import { Button, Input, Select } from 'flowbite-svelte';
 	import type { OwnedPokemon } from '$lib/types/types';
 
 	let deletingId = $state<number | null>(null);
@@ -32,9 +32,29 @@
 	let searchTerm = $state('');
 
 	let filteredCollection = $derived(
-		data.collection.filter((mon: OwnedPokemon) =>
-			mon.poke_data.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
-		)
+		data.collection.filter((mon: OwnedPokemon) => {
+			const matchesName = mon.poke_data.name
+				.toLowerCase()
+				.includes(searchTerm.toLowerCase().trim());
+
+			const matchesType =
+				selectedType === 'all' ||
+				mon.poke_data.types.some(({ type }) => type.name === selectedType);
+
+			return matchesName && matchesType;
+		})
+	);
+
+	let selectedType = $state('all');
+
+	let availableTypes = $derived(
+		[
+			...new Set<string>(
+				data.collection.flatMap((mon: OwnedPokemon) =>
+					mon.poke_data.types.map(({ type }) => type.name)
+				)
+			)
+		].sort()
 	);
 </script>
 
@@ -49,11 +69,21 @@
 			You've collected {data.collection.length} Pokémon.
 		</p>
 	</header>
-	<Input
-		bind:value={searchTerm}
-		placeholder="Search your collection..."
-		aria-label="Search your collection"
-	/>
+	<div class="grid gap-3 sm:grid-cols-2">
+		<Input
+			bind:value={searchTerm}
+			placeholder="Search your collection..."
+			aria-label="Search your collection"
+		/>
+
+		<Select bind:value={selectedType} aria-label="Filter by Pokémon type">
+			<option value="all">All types</option>
+
+			{#each availableTypes as type (type)}
+				<option value={type} class="capitalize">{type}</option>
+			{/each}
+		</Select>
+	</div>
 	{#if data.collection.length === 0}
 		<div class="rounded-2xl border bg-white p-10 text-center shadow-sm">
 			<h2 class="text-xl font-bold">Your collection is empty!</h2>
