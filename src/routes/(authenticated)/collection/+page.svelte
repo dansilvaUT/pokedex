@@ -4,7 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { deletePokemon } from '$lib/api/pokemon';
 	import { invalidate } from '$app/navigation';
-	import { Button } from 'flowbite-svelte';
+	import { Button, Input } from 'flowbite-svelte';
+	import type { OwnedPokemon } from '$lib/types/types';
 
 	let deletingId = $state<number | null>(null);
 	let errorMessage = $state('');
@@ -27,6 +28,14 @@
 	};
 
 	let { data }: PageProps = $props();
+
+	let searchTerm = $state('');
+
+	let filteredCollection = $derived(
+		data.collection.filter((mon: OwnedPokemon) =>
+			mon.poke_data.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
+		)
+	);
 </script>
 
 <svelte:head>
@@ -40,7 +49,11 @@
 			You've collected {data.collection.length} Pokémon.
 		</p>
 	</header>
-
+	<Input
+		bind:value={searchTerm}
+		placeholder="Search your collection..."
+		aria-label="Search your collection"
+	/>
 	{#if data.collection.length === 0}
 		<div class="rounded-2xl border bg-white p-10 text-center shadow-sm">
 			<h2 class="text-xl font-bold">Your collection is empty!</h2>
@@ -61,7 +74,7 @@
 			</p>
 		{/if}
 		<div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-			{#each data.collection as mon (mon.id)}
+			{#each filteredCollection as mon (mon.id)}
 				<div class="flex flex-col gap-2">
 					<Pokemon {...mon.poke_data} variant="compact" />
 
@@ -74,6 +87,8 @@
 						{deletingId === mon.id ? 'Removing...' : 'Remove'}
 					</Button>
 				</div>
+			{:else}
+				<p class="col-span-full text-center text-gray-500">No matching Pokémon found.</p>
 			{/each}
 		</div>
 	{/if}
