@@ -31,7 +31,7 @@
 				abilities: data.abilities,
 				height: data.height,
 				weight: data.weight,
-				moves: data.moves,
+				moves: data.moves.slice(0, 5),
 				types: data.types
 			};
 		} catch (error) {
