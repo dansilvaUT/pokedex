@@ -1,10 +1,4 @@
 import type { PageServerLoad } from './$types';
-import { getCollection } from '$lib/server/pokemon/getCollection';
+import { loadCollection } from '$lib/server/pokemon/loadCollection';
 
-export const load: PageServerLoad = async ({ fetch, cookies, depends }) => {
-	depends('app:collection');
-
-	const collection = await getCollection(fetch, cookies.get('connect.sid'));
-
-	return { collection };
-};
+export const load = loadCollection satisfies PageServerLoad;

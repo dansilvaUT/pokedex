@@ -37,6 +37,17 @@ export interface Move {
 	};
 }
 
+export interface OwnedPokemon {
+	id: number;
+	poke_name: string;
+	poke_data: PokemonData;
+	owner: User['id'];
+}
+
+export interface PokemonCollection {
+	pokemon: PokemonData[];
+}
+
 export type User = {
 	id: number;
 	username: string;

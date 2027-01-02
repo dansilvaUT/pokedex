@@ -1,10 +1,24 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
+	import type { OwnedPokemon } from '$lib/types/types';
 	import StatCard from '$lib/components/shared/statCard/StatCard.svelte';
 	import ActionCard from '$lib/components/shared/actionCard/ActionCard.svelte';
 	import { resolve } from '$app/paths';
+	import { pokemonConstants } from '$lib/constants';
 
 	let { data }: PageProps = $props();
+
+	let uniqueTypes = $derived(
+		new Set(
+			data.collection.flatMap((mon: OwnedPokemon) =>
+				mon.poke_data.types.map(({ type }) => type.name)
+			)
+		).size
+	);
+
+	let collectionProgress = $derived(
+		((data.collection.length / pokemonConstants.TOTAL_POKEMON) * 100).toFixed(2)
+	);
 </script>
 
 <svelte:head>
@@ -26,9 +40,9 @@
 		</p>
 	</header>
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-		<StatCard label="Pokémon collected" value="—" />
-		<StatCard label="Unique types" value="—" />
-		<StatCard label="Collection progress" value="—" />
+		<StatCard label="Pokémon collected" value={data.collection.length} />
+		<StatCard label="Unique types" value={uniqueTypes} />
+		<StatCard label="Collection progress" value={`${collectionProgress}%`} />
 	</div>
 	<section class="space-y-4">
 		<h2 class="text-2xl font-bold text-gray-900">Quick actions</h2>
