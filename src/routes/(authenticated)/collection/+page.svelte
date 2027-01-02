@@ -9,6 +9,9 @@
 
 	let deletingId = $state<number | null>(null);
 	let errorMessage = $state('');
+	let sortBy = $state('recent');
+	let searchTerm = $state('');
+	let selectedType = $state('all');
 
 	const handleDeletePokemon = async (id: number) => {
 		if (deletingId !== null) return;
@@ -29,8 +32,6 @@
 
 	let { data }: PageProps = $props();
 
-	let searchTerm = $state('');
-
 	let filteredCollection = $derived(
 		data.collection.filter((mon: OwnedPokemon) => {
 			const matchesName = mon.poke_data.name
@@ -45,7 +46,20 @@
 		})
 	);
 
-	let selectedType = $state('all');
+	let sortedCollection = $derived.by(() => {
+		return [...filteredCollection].sort((a, b) => {
+			switch (sortBy) {
+				case 'name':
+					return a.poke_data.name.localeCompare(b.poke_data.name);
+
+				case 'number':
+					return a.poke_data.id - b.poke_data.id;
+
+				default:
+					return b.id - a.id;
+			}
+		});
+	});
 
 	let availableTypes = $derived(
 		[
@@ -69,7 +83,7 @@
 			You've collected {data.collection.length} Pokémon.
 		</p>
 	</header>
-	<div class="grid gap-3 sm:grid-cols-2">
+	<div class="grid gap-3 sm:grid-cols-3">
 		<Input
 			bind:value={searchTerm}
 			placeholder="Search your collection..."
@@ -82,6 +96,11 @@
 			{#each availableTypes as type (type)}
 				<option value={type} class="capitalize">{type}</option>
 			{/each}
+		</Select>
+		<Select bind:value={sortBy} aria-label="Sort collection">
+			<option value="recent">Recently added</option>
+			<option value="name">Name (A–Z)</option>
+			<option value="number">Pokédex number</option>
 		</Select>
 	</div>
 	{#if data.collection.length === 0}
@@ -104,7 +123,7 @@
 			</p>
 		{/if}
 		<div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-			{#each filteredCollection as mon (mon.id)}
+			{#each sortedCollection as mon (mon.id)}
 				<div class="flex flex-col gap-2">
 					<Pokemon {...mon.poke_data} variant="compact" />
 
